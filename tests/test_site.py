@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import struct
 
 
@@ -82,6 +83,29 @@ def test_local_assets_manifest_and_service_worker():
     worker = (ROOT / "service-worker.js").read_text()
     assert "cache.addAll(SHELL)" in worker
     assert "DATA_CACHE" in worker and "cache.put(request, response.clone())" in worker
+
+
+def test_today_module_dependencies_are_precached():
+    worker = (ROOT / "service-worker.js").read_text()
+    shell = worker.split("const SHELL = [", 1)[1].split("];", 1)[0]
+    cached = set(re.findall(r'"(\./[^\"]+)"', shell))
+    assert 'const SHELL_CACHE = "weather-shell-v4"' in worker
+
+    today = page("index.html")
+    entry = re.search(r'<script type="module" src="(\./[^\"]+)"', today)
+    assert entry is not None
+    pending = [ROOT / entry.group(1)]
+    visited = set()
+    while pending:
+        module = pending.pop().resolve()
+        if module in visited:
+            continue
+        visited.add(module)
+        assert module.is_file()
+        assert "./" + module.relative_to(ROOT).as_posix() in cached
+        source = module.read_text()
+        imports = re.findall(r'\bfrom\s+["\'](\./[^"\']+)["\']|\bimport\s*["\'](\./[^"\']+)["\']', source)
+        pending.extend(module.parent / (from_path or direct_path) for from_path, direct_path in imports)
 
 
 def test_site_has_no_external_render_dependencies():
