@@ -23,6 +23,11 @@ button,.health summary {color:inherit}
 .beacon:is(:hover,:focus-visible,.selected) .halo {opacity:1;stroke-width:2}
 .atlas-foot {font-size:11px}
 #national-summary {display:grid;grid-template-columns:repeat(5,1fr);padding:18px 0;border-bottom:1px solid var(--line)}
+.run-counts {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.run-count {display:flex;flex-direction:column;gap:5px;padding:12px 15px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums}
+.run-count:first-child {border:0;padding-left:0}
+.run-count span {color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.run-count strong {font-size:clamp(20px,2vw,28px);font-weight:500}
 .reading {display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
 #national-summary .reading {padding-left:20px;border-left:1px solid var(--line)}
 #national-summary .reading:first-child {padding-left:0;border:0}
@@ -51,6 +56,7 @@ tr[data-station],summary {cursor:pointer}
 .health summary span:last-child {text-decoration:underline}
 #source-status {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:4px;padding-top:12px}
 .source-chip {border:0;background:none}
+.source-count {color:var(--muted);font-variant-numeric:tabular-nums}
 .atlas::after {content:"";position:absolute;pointer-events:none;inset:0;opacity:0;background:linear-gradient(100deg,transparent 42%,#c4e3ef22 49%,transparent 52%)}
 @media(prefers-reduced-motion:no-preference){
   .scanning::after {animation:sweep 1.65s ease-out}
@@ -74,6 +80,9 @@ tr[data-station],summary {cursor:pointer}
  .beacon text {font-size:23px}
  .beacon .map-temp {display:none}
  #national-summary {grid-template-columns:repeat(3,1fr);gap:14px}
+ .run-counts {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .run-count {padding:10px 8px}
+ .run-count:first-child {padding-left:8px}
  #national-summary .reading {border:0;padding:0}
  #station-detail {flex-wrap:wrap;gap:14px}
  .station-values {flex-basis:100%}
