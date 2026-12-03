@@ -9,7 +9,7 @@ This project records daily weather observations for 12 U.S. airport stations. A 
 
 ## Website
 
-- **Today** (`index.html`) shows the latest available station readings, temperature movements, station collection status, a map, and the most recent run information.
+- **Today** (`index.html`) shows the latest available station readings, six measurement changes from the previous run, station collection counts and status, a map, and the most recent run information.
 - **Browse** (`browse.html`) lets you search and filter stations, sort their measurements, and save starred stations in browser storage.
 - **Trends** (`trends.html`) charts the six measurements across the saved history and calculates four findings from `data/history.csv`.
 
@@ -65,9 +65,9 @@ The date is the UTC date when the run starts. A same-day rerun removes that day'
 
 ### Daily Issue movement rule
 
-The dated Issue compares the current UTC date with the preceding date that has rows in the rebuilt history. For stations present on both dates with a numeric temperature on both dates, it calculates `new temperature − old temperature` in °F. It lists up to five stations ordered by the absolute size of that change, with ties ordered by station ID. The Issue shows old temperature, new temperature, and signed change. It also lists station IDs and names that appeared or disappeared between those history dates. A first successful observation date is the station baseline. If no rows exist for the Issue date, the current implementation reports that there were no successful observations.
+Each dated Issue represents a UTC run date, including a run with no usable station observations. The report compares the current run with the previous earlier dated Issue produced by this workflow, even when that earlier run had no successful observations. Temperature movement is calculated only for stations with usable observations in both runs and numeric temperatures in both history rows: `new temperature − old temperature` in °F. The report lists up to five stations ordered by the absolute size of the change, with ties ordered by station ID, and shows old temperature, new temperature, and signed change. Appeared and disappeared stations are reported only when the comparison confirms the change; a failed source in either run makes that station's change unconfirmed. A first successful observation date is the station baseline. A run with no usable observations gets a dated Issue that reports the failed or unusable sources and makes no appeared/disappeared claims.
 
-The daily workflow creates or updates an Issue for the run date and closes the previous successful observation-date Issue when one exists. Same-day publishing updates the matching dated Issue rather than creating another one.
+The daily workflow creates or updates the Issue for the run date, then closes the previous earlier workflow-owned dated Issue when it is open. The current date's Issue stays open. A same-day rerun updates its existing Issue rather than creating a duplicate; if that dated Issue was closed, publishing reopens it.
 
 ## Rebuild history from raw data
 
@@ -104,9 +104,9 @@ The site includes `manifest.webmanifest`, PNG app icons, and `service-worker.js`
 - Each station contributes one parsed observation per UTC collection date, selected as the first usable row in the returned HTML page. It is not an hourly history.
 - The source is one provider, the National Weather Service, with 12 station pages. It requires no login or API key.
 - The retained historical measurements are in the units documented above. The current Trends page reports temperature shifts, temperature spreads and ranges, and average relative humidity.
-- A failed HTTP fetch creates no raw file for that station. An HTTP response that downloads successfully but contains an unparseable page is preserved as raw HTML; the history builder records a parse error and excludes that page from history. The current run status records fetch success before parsing, so its source `ok`/`count` can differ from the number of parsed history rows in that malformed-response case.
+- A failed HTTP fetch or an HTTP response with no usable observation creates no raw file for that station. The run reports the source as failed or unusable with count zero; other usable station responses are still retained. The history builder also reports malformed files it encounters in an existing raw archive and excludes them from history. For the daily workflow, malformed current responses are rejected before they are saved, so current source success counts reflect usable responses.
 - The scheduled date guard skips later scheduled attempts after any run has recorded the current UTC date, including a partial run. A manual dispatch can rerun the day.
-- Issue comparisons use successful history dates. The current implementation does not list disappeared stations on a date with no parsed rows and can close the prior successful-date Issue rather than the immediately preceding no-observation Issue.
+- Issue movement and appearance/disappearance comparisons cover only sources usable in both the current and previous dated runs. Failed or unusable sources are reported, and changes for those sources are explicitly unconfirmed. The Issue publisher identifies prior reports by its marker and dated title; this behavior is covered by offline tests, while a real failed-day and recovery cycle has not been verified here.
 - Trends and the Today view use the available history and latest status. Incomplete collection days can affect comparisons; consult the source status shown on Today.
 
 ## Project files
@@ -127,16 +127,17 @@ The site includes `manifest.webmanifest`, PNG app icons, and `service-worker.js`
 | `tests/test_fetch.py` | Tests fetch behavior, request failures, and gzip storage with mocks. |
 | `tests/test_parser.py` | Tests parsing source HTML into station measurements. |
 | `tests/test_history.py` | Tests raw-only history construction and ordering. |
-| `tests/test_status.py` | Tests status fields and counts. |
 | `tests/test_daily.py` | Tests daily-run behavior and same-day replacement with temporary data. |
 | `tests/test_report.py` | Tests movement and appearance/disappearance report calculations. |
 | `tests/test_publish_issue.py` | Tests dated Issue creation, updates, and closure behavior. |
 | `tests/test_site.py` | Tests page structure, local assets, and site contracts. |
+| `tests/test_today.py` | Tests Today page status, measurements, and movement rendering data. |
 | `index.html` | Today page. |
 | `browse.html` | Browse and station shortlist page. |
 | `trends.html` | Historical charts and findings page. |
 | `js/common.js` | Shared station/metric definitions, loading, CSV parsing, formatting, and data helpers. |
 | `js/today.js` | Today page rendering and observation movement view. |
+| `js/today-data.js` | Today page status parsing, measurement deltas, and retained observation selection. |
 | `js/browse.js` | Browse filters, numeric sorting, search, and saved stars. |
 | `js/trends.js` | History-based time series and analytical findings. |
 | `js/charts.js` | SVG chart rendering. |
