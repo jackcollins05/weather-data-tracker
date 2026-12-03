@@ -7,6 +7,7 @@ from pathlib import Path
 
 from weather_tracker.fetch import FetchResult, fetch_stations, save_raw_html
 from weather_tracker.history import HistoryBuildResult, build_history
+from weather_tracker.parser import parse_observation
 from weather_tracker.sources import STATIONS
 from weather_tracker.status import build_status, write_status
 
@@ -63,6 +64,17 @@ def run_daily(
         result = fetched.get(station_id) or FetchResult(
             station_id=station_id, url="", error="No fetch result"
         )
+        if result.success and result.html is not None:
+            try:
+                parse_observation(
+                    result.html.decode("utf-8-sig", errors="replace"), station_id
+                )
+            except ValueError as exc:
+                result = FetchResult(
+                    station_id=station_id,
+                    url=result.url,
+                    error=f"Unusable observation response: {exc}",
+                )
         source_results[station_id] = result
         saved = result.success and result.html is not None
         if saved:
