@@ -5,6 +5,7 @@ import json
 
 from weather_tracker.daily import run_daily
 from weather_tracker.fetch import FetchResult, station_url
+from weather_tracker.history import build_history
 from weather_tracker.sources import STATIONS
 
 
@@ -22,12 +23,22 @@ def fetcher(successes, *, temperature="41", malformed=None):
     malformed = malformed or set()
 
     def fetch():
+        def response(station_id):
+            if station_id not in successes:
+                return None
+            if station_id in malformed:
+                return (
+                    malformed[station_id]
+                    if isinstance(malformed, dict)
+                    else b"<html>bad</html>"
+                )
+            return html(temperature)
+
         return {
             station_id: FetchResult(
                 station_id=station_id,
                 url=station_url(station_id),
-                html=(b"<html>bad</html>" if station_id in malformed else html(temperature))
-                if station_id in successes else None,
+                html=response(station_id),
                 error=None if station_id in successes else "HTTP 503",
             )
             for station_id in STATIONS
@@ -119,19 +130,41 @@ def test_same_day_rerun_removes_stale_station_only(tmp_path):
 
 
 def test_parse_error_is_reported_while_other_stations_build(tmp_path):
-    data_dir = tmp_path / "data"
-    result = run_daily(
-        data_dir,
-        now=at("2026-11-17"),
-        fetcher=fetcher({"KXNA", "KLIT"}, malformed={"KLIT"}),
+    malformed_pages = (
+        b"",
+        b"<html>page returned without an observation table</html>",
+        html(temperature="not-a-number"),
     )
+    for index, malformed_page in enumerate(malformed_pages):
+        data_dir = tmp_path / f"case-{index}" / "data"
+        result = run_daily(
+            data_dir,
+            now=at("2026-11-17"),
+            fetcher=fetcher(
+                {"KXNA", "KDFW", "KLIT"},
+                malformed={"KLIT": malformed_page},
+            ),
+        )
+        raw_day = data_dir / "raw" / "2026-11-17"
+        sources = {source["name"]: source for source in result.status["sources"]}
 
-    assert [row["item_id"] for row in history_rows(data_dir)] == ["KXNA"]
-    assert result.status["items"] == 1
-    assert result.status["days_with_success"] == 1
-    assert len(result.history.errors) == 1
-    assert result.history.errors[0].path.name == "KLIT.html.gz"
-    assert "Observation-history table not found" in result.summary()["build_errors"][0]["message"]
+        assert [row["item_id"] for row in history_rows(data_dir)] == ["KDFW", "KXNA"]
+        assert result.status["items"] == 2
+        assert result.status["days_with_success"] == 1
+        assert sources["KXNA"] == {"name": "KXNA", "ok": True, "count": 1}
+        assert sources["KDFW"] == {"name": "KDFW", "ok": True, "count": 1}
+        assert sources["KLIT"] == {"name": "KLIT", "ok": False, "count": 0}
+        assert (raw_day / "KXNA.html.gz").is_file()
+        assert (raw_day / "KDFW.html.gz").is_file()
+        assert not (raw_day / "KLIT.html.gz").exists()
+        assert result.history.errors == []
+        assert "Unusable observation response" in result.summary()["failed_sources"]["KLIT"]
+        assert result.summary()["build_errors"] == []
+
+        rebuilt = data_dir / "rebuilt-history.csv"
+        rebuild_result = build_history(data_dir / "raw", rebuilt)
+        assert rebuild_result.errors == []
+        assert rebuilt.read_bytes() == (data_dir / "history.csv").read_bytes()
 
 
 def test_no_successful_fetch_has_empty_first_day(tmp_path):
