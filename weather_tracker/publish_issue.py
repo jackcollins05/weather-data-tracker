@@ -1,7 +1,7 @@
 """Publish a dated report with GitHub CLI using the workflow's GH_TOKEN."""
 
 import csv
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from weather_tracker.report import ISSUE_MARKER, IssueReport, build_issue_report
+from weather_tracker.sources import STATIONS
 
 
 class GitHubIssueError(RuntimeError):
@@ -45,6 +46,37 @@ def _find_report_issue(day: str, runner) -> dict | None:
     return max(matches, key=lambda issue: issue["number"], default=None)
 
 
+def _find_previous_report_issue(day: str, runner) -> dict | None:
+    """Find the latest earlier dated issue owned by this report pipeline."""
+    output = _gh([
+        "issue", "list", "--state", "all", "--limit", "100",
+        "--json", "number,title,body,state",
+    ], runner)
+    matches = []
+    for issue in json.loads(output):
+        title = issue.get("title", "")
+        if ISSUE_MARKER not in (issue.get("body") or ""):
+            continue
+        try:
+            parsed = date.fromisoformat(title)
+        except ValueError:
+            continue
+        if parsed.isoformat() == title and title < day:
+            matches.append(issue)
+    return max(matches, key=lambda issue: (issue["title"], issue["number"]), default=None)
+
+
+def _successful_raw_sources(raw_root: str | Path, day: str | None) -> set[str]:
+    """Return sources with authoritative raw observations for one dated run."""
+    if not day:
+        return set()
+    directory = Path(raw_root) / day
+    return {
+        station_id for station_id in STATIONS
+        if (directory / f"{station_id}.html.gz").is_file()
+    }
+
+
 def publish_report(report: IssueReport, runner=subprocess.run) -> dict:
     """Create or update today's marked issue and close the prior marked issue."""
     today = _find_report_issue(report.title, runner)
@@ -62,8 +94,8 @@ def publish_report(report: IssueReport, runner=subprocess.run) -> dict:
             action = "created"
 
     closed_previous = None
-    if report.previous_successful_date:
-        previous = _find_report_issue(report.previous_successful_date, runner)
+    if report.previous_run_date:
+        previous = _find_report_issue(report.previous_run_date, runner)
         if previous and previous["state"] == "OPEN":
             _gh(["issue", "close", str(previous["number"])], runner)
             closed_previous = previous["number"]
@@ -78,7 +110,18 @@ def main() -> None:
     status = json.loads(Path("data/status.json").read_text(encoding="utf-8"))
     run_at = datetime.fromisoformat(status["run_time"].replace("Z", "+00:00"))
     report_date = run_at.astimezone(timezone.utc).date().isoformat()
-    report = build_issue_report(history_rows, report_date)
+    previous_issue = _find_previous_report_issue(report_date, subprocess.run)
+    previous_run_date = previous_issue["title"] if previous_issue else None
+    previous_successful_sources = (
+        _successful_raw_sources("data/raw", previous_run_date) if previous_issue else set()
+    )
+    report = build_issue_report(
+        history_rows,
+        report_date,
+        sources=status.get("sources", []),
+        previous_run_date=previous_run_date,
+        previous_successful_sources=previous_successful_sources,
+    )
     print(json.dumps(publish_report(report)))
 
 
