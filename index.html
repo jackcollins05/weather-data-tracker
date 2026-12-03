@@ -30,6 +30,12 @@
       <div class="run-meta"><span class="meta-label">Last collection</span><strong id="last-run">Awaiting first run</strong></div>
     </section>
     <div id="data-message" class="notice" role="status">Loading observation data…</div>
+    <section class="run-counts" aria-label="Latest run counts">
+      <div class="run-count"><span>Days with successful data</span><strong id="days-with-success">—</strong></div>
+      <div class="run-count"><span>Items in latest run</span><strong id="latest-item-count">—</strong></div>
+      <div class="run-count"><span>New today</span><strong id="new-today-count">—</strong></div>
+      <div class="run-count"><span>Gone today</span><strong id="gone-today-count">—</strong></div>
+    </section>
     <section class="atlas" aria-label="Airport observation map">
       <div class="atlas-head"><span><i></i> Airport observations</span><time id="utc-clock" aria-label="Current UTC time"></time><button id="map-pulse" title="Play decorative lightning animation">ϟ &nbsp; Weather pulse</button></div>
       <svg id="network" viewBox="0 0 1000 619" role="group" aria-label="Contiguous United States airport network">
@@ -43,7 +49,7 @@
     <section id="station-detail" aria-live="polite" aria-label="Station details"></section>
     <section class="movement"><h2>Daily movement</h2><p id="moves-context"></p><div id="biggest-moves"></div></section>
     <section class="observations"><div class="section-heading"><h2>Latest observations</h2><span id="table-date"></span></div>
-      <div class="table-scroll"><table><thead><tr><th>Station / city</th><th>As of</th><th class="num">Temp °F</th><th class="num">Δ temp</th><th class="num">Dew °F</th><th class="num">Humidity</th><th class="num">Visibility mi</th><th class="num">Altimeter inHg</th><th class="num">Sea level mb</th></tr></thead><tbody id="today-table"><tr><td colspan="9" class="empty-cell">Waiting for observations.</td></tr></tbody></table></div>
+      <div class="table-scroll"><table><thead><tr><th>Station / city</th><th>As of</th><th class="num">Temp °F</th><th class="num">Δ temp °F</th><th class="num">Dew °F</th><th class="num">Δ dew °F</th><th class="num">Humidity %</th><th class="num">Δ humidity pp</th><th class="num">Visibility mi</th><th class="num">Δ visibility mi</th><th class="num">Altimeter inHg</th><th class="num">Δ altimeter inHg</th><th class="num">Sea level mb</th><th class="num">Δ sea level mb</th></tr></thead><tbody id="today-table"><tr><td colspan="14" class="empty-cell">Waiting for observations.</td></tr></tbody></table></div>
     </section>
     <details class="health"><summary><span id="health-summary">Collection health</span><span>View stations</span></summary><div id="source-status"></div></details>
   </main>
