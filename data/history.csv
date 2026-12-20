@@ -395,3 +395,8 @@ date,item_id,item,source,temperature_f,dew_point_f,relative_humidity_pct,visibil
 2026-12-19,KORD,Chicago O'Hare,nws_obhistory,26.1,19,75,10.0,30.03,1017.9
 2026-12-19,KSEA,Seattle,nws_obhistory,41,39,93,6.0,29.98,1016.1
 2026-12-19,KXNA,Northwest Arkansas,nws_obhistory,35.1,28,76,10.0,30.14,1021.4
+2026-12-20,KATL,Atlanta,nws_obhistory,30.9,24.1,76,10.0,30.16,1022.3
+2026-12-20,KBOS,Boston,nws_obhistory,30.9,26.1,82,10.0,29.99,1015.6
+2026-12-20,KJFK,New York JFK,nws_obhistory,39,17.1,41,10.0,29.98,1015.2
+2026-12-20,KLAX,Los Angeles,nws_obhistory,55.9,45,67,10.0,29.95,1014.0
+2026-12-20,KSEA,Seattle,nws_obhistory,41,39,93,6.0,29.98,1016.1

@@ -1,35 +1,35 @@
 {
-  "run_time": "2026-12-19T14:58:48Z",
+  "run_time": "2026-12-20T15:14:23Z",
   "first_run_date": "2026-11-17",
-  "days_with_success": 33,
-  "items": 12,
+  "days_with_success": 34,
+  "items": 5,
   "new_today": 0,
-  "gone_today": 0,
+  "gone_today": 7,
   "sources": [
     {
       "name": "KXNA",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KLIT",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KDFW",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KIAH",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KORD",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KJFK",
@@ -43,13 +43,13 @@
     },
     {
       "name": "KDEN",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KMIA",
-      "ok": true,
-      "count": 1
+      "ok": false,
+      "count": 0
     },
     {
       "name": "KSEA",
