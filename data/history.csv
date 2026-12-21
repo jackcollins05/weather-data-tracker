@@ -400,3 +400,15 @@ date,item_id,item,source,temperature_f,dew_point_f,relative_humidity_pct,visibil
 2026-12-20,KJFK,New York JFK,nws_obhistory,39,17.1,41,10.0,29.98,1015.2
 2026-12-20,KLAX,Los Angeles,nws_obhistory,55.9,45,67,10.0,29.95,1014.0
 2026-12-20,KSEA,Seattle,nws_obhistory,41,39,93,6.0,29.98,1016.1
+2026-12-21,KATL,Atlanta,nws_obhistory,57.9,28.9,33,10.0,30.11,1020.0
+2026-12-21,KBOS,Boston,nws_obhistory,46.9,19.9,34,10.0,29.66,1004.4
+2026-12-21,KDEN,Denver,nws_obhistory,60.1,12,15,10.0,29.51,993.9
+2026-12-21,KDFW,Dallas/Fort Worth,nws_obhistory,64.9,59,81,10.0,29.92,1012.7
+2026-12-21,KIAH,Houston,nws_obhistory,66,61,84,10.0,30.02,1016.6
+2026-12-21,KJFK,New York JFK,nws_obhistory,53.1,14,21,10.0,29.82,1009.9
+2026-12-21,KLAX,Los Angeles,nws_obhistory,62.1,41,46,10.0,29.94,1013.7
+2026-12-21,KLIT,Little Rock,nws_obhistory,61,48.9,65,10.0,30.04,1017.3
+2026-12-21,KMIA,Miami,nws_obhistory,78.1,59,52,10.0,30.08,1018.5
+2026-12-21,KORD,Chicago O'Hare,nws_obhistory,44.1,23,43,10.0,30.0,1016.2
+2026-12-21,KSEA,Seattle,nws_obhistory,36,32,86,10.0,29.66,1005.3
+2026-12-21,KXNA,Northwest Arkansas,nws_obhistory,55.9,52,87,10.0,29.92,1013.1
